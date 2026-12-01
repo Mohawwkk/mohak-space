@@ -1,0 +1,10 @@
+[
+  {
+    "ghsa": "GHSA-6xf2-487c-429c",
+    "title": "Sandbox escape to RCE in @apify/actor-memory-expression (npm): injected get() reaches the Function constructor. Affected <= 1.0.1, fixed in 1.0.2.",
+    "severity": "high",
+    "cve": "",
+    "published": "2026-11-20",
+    "url": "https://github.com/apify/apify-shared-js/security/advisories/GHSA-6xf2-487c-429c"
+  }
+]
