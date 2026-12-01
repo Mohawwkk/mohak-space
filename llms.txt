@@ -1,0 +1,27 @@
+# Mohak Chaturvedi
+
+> Mohak Chaturvedi is a security researcher based in Jaipur, India, with 7+ years in vulnerability research, source-code review, application security and software composition analysis. He investigates CVEs and GitHub security advisories (GHSA), determines affected versions and real-world impact, and writes Semgrep rules for reachability analysis.
+
+## Expertise
+- Vulnerability research: CVE / NVD / GHSA analysis, open-source source-code review, dependency vulnerability analysis
+- Reachability analysis: Semgrep rules (Jsonnet) for software composition analysis
+- Application security: web and mobile testing, OWASP Top 10, remediation guidance
+- Security engineering: CI/CD security scanning (Jenkins, GitLab)
+- Tools: Semgrep, Burp Suite, OWASP ZAP, Python, JavaScript, PHP, Bash
+- Certifications: Certified Ethical Hacker (CEH v10), Qualys Vulnerability Management, Detection, and Response
+
+## Research
+- [GHSA-6xf2-487c-429c](https://github.com/apify/apify-shared-js/security/advisories/GHSA-6xf2-487c-429c): High-severity sandbox escape to remote code execution in @apify/actor-memory-expression (npm), affected <= 1.0.1, fixed in 1.0.2. Published 2026-11-20.
+
+## Experience
+- Security Researcher, Loginsoft (Jan 2022 – Jun 2026)
+- Junior Information Security Analyst, Chainvine (Oct 2018 – Jan 2020)
+- Cyber Security Analyst & Researcher, Cyberops Infosec (Aug 2017 – Mar 2018)
+
+## Links
+- [Homepage](https://mohak.space/)
+- [Published research](https://mohak.space/#research)
+- [Experience](https://mohak.space/#experience)
+- [Contact](https://mohak.space/#contact)
+- [GitHub](https://github.com/Mohawwkk)
+- [LinkedIn](https://www.linkedin.com/in/mohakchaturvedi)
