@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Blog · Mohak Chaturvedi</title>
-  <meta name="description" content="Write-ups by Mohak Chaturvedi on published security advisories: root-cause analysis, exploit paths and remediation for real-world vulnerabilities in open-source and AI tooling.">
+  <meta name="description" content="Write-ups by Mohak Chaturvedi on published security advisories. Root cause, exploit path and fix for real vulnerabilities in open-source and AI tooling.">
   <link rel="canonical" href="https://mohak.space/blog/">
   <meta name="author" content="Mohak Chaturvedi">
   <meta property="og:title" content="Blog · Mohak Chaturvedi">
@@ -48,23 +48,23 @@
   </header>
 
   <main id="main">
-    <section class="hero" id="top" style="padding-bottom:0">
+    <section class="hero" id="top" style="padding-top:40px;padding-bottom:0">
       <p class="prompt"><span class="dim">$</span> ls ~/blog</p>
       <h1>Blog</h1>
-      <p class="lede">Technical write-ups on vulnerabilities I've found and reported — root cause, the path from attacker input to real impact, and the fix. Each post maps to a published advisory.</p>
+      <p class="lede">Write-ups on vulnerabilities I've found and reported. Each post covers the root cause, how you get from attacker input to real impact, and the fix. Every one maps to a published advisory.</p>
     </section>
 
-    <section id="posts" style="padding-top:32px">
+    <section id="posts" style="padding-top:28px">
       <ul class="post-list">
         <li>
           <h3><a href="/blog/obot-stored-dom-xss-in-mcp-descriptions/">Stored DOM-XSS in Obot via MCP server and tool descriptions</a></h3>
           <p class="post-meta"><span>2026-12-09</span><span>GHSA-9c8h-62wc-j78p</span><span class="sev critical">Critical · 9.0</span></p>
-          <p>A remote MCP server (or a Power User) could put a crafted description into Obot's UI. A post-sanitization markdown re-parse turned already-escaped HTML back into live markup — running script in the viewer's session, up to full takeover when an Owner viewed the page. Fixed in v0.29.0.</p>
+          <p>A remote MCP server, or a Power User, could put a crafted description into Obot's UI. A markdown step that ran after sanitizing turned already-escaped HTML back into live markup, so script ran in the viewer's session. If an Owner viewed the page, that was full takeover. Fixed in v0.29.0.</p>
         </li>
         <li>
           <h3><a href="/blog/apify-actor-memory-expression-sandbox-escape-rce/">Breaking the mathjs sandbox: RCE in @apify/actor-memory-expression</a></h3>
           <p class="post-meta"><span>2026-11-20</span><span>GHSA-6xf2-487c-429c</span><span class="sev high">High · 7.8</span></p>
-          <p>mathjs was locked down the way its security docs recommend — yet a custom property accessor walked inherited properties and reached <code>constructor.constructor</code>, the Function constructor. One expression escaped the sandbox to arbitrary code execution. A deployment-independent control bypass. Fixed in 1.0.2.</p>
+          <p>mathjs was locked down the way its security docs recommend. But a custom property accessor walked inherited properties and reached <code>constructor.constructor</code>, the Function constructor. One expression was enough to escape the sandbox and run arbitrary code. It's a control bypass that holds no matter where the code runs. Fixed in 1.0.2.</p>
         </li>
       </ul>
       <p class="note" style="margin-top:20px">All advisories are also listed on the <a href="/#research">research</a> page and under my <a href="https://github.com/Mohawwkk" rel="noopener">GitHub profile</a>.</p>
