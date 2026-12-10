@@ -1,5 +1,13 @@
 [
   {
+    "ghsa": "GHSA-9c8h-62wc-j78p",
+    "title": "Stored DOM-XSS in Obot: crafted MCP server and tool descriptions bypass the HTML sanitizer and run script in a viewer's session (markdown media re-parse). Affected >= 0.8.0, <= 0.28.2, fixed in 0.29.0.",
+    "severity": "critical",
+    "cve": "",
+    "published": "2026-12-09",
+    "url": "https://github.com/obot-platform/obot/security/advisories/GHSA-9c8h-62wc-j78p"
+  },
+  {
     "ghsa": "GHSA-6xf2-487c-429c",
     "title": "Sandbox escape to RCE in @apify/actor-memory-expression (npm): injected get() reaches the Function constructor. Affected <= 1.0.1, fixed in 1.0.2.",
     "severity": "high",

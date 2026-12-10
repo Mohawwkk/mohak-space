@@ -11,6 +11,7 @@
 - Certifications: Certified Ethical Hacker (CEH v10), Qualys Vulnerability Management, Detection, and Response
 
 ## Research
+- [GHSA-9c8h-62wc-j78p](https://github.com/obot-platform/obot/security/advisories/GHSA-9c8h-62wc-j78p): Critical-severity stored DOM-XSS in Obot — crafted MCP server and tool descriptions bypass the HTML sanitizer and execute script in a viewer's session via a markdown media re-parse. Affected >= 0.8.0, <= 0.28.2, fixed in 0.29.0. Published 2026-12-09.
 - [GHSA-6xf2-487c-429c](https://github.com/apify/apify-shared-js/security/advisories/GHSA-6xf2-487c-429c): High-severity sandbox escape to remote code execution in @apify/actor-memory-expression (npm), affected <= 1.0.1, fixed in 1.0.2. Published 2026-11-20.
 
 ## Experience
