@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Breaking the mathjs sandbox: RCE in @apify/actor-memory-expression (GHSA-6xf2-487c-429c) · Mohak Chaturvedi</title>
+  <meta name="description" content="mathjs was locked down per its own security guidance, yet a custom property accessor walked inherited properties to constructor.constructor — the Function constructor — turning one expression into arbitrary code execution. GHSA-6xf2-487c-429c, High 7.8, fixed in 1.0.2.">
+  <link rel="canonical" href="https://mohak.space/blog/apify-actor-memory-expression-sandbox-escape-rce/">
+  <meta name="author" content="Mohak Chaturvedi">
+  <meta property="og:title" content="Breaking the mathjs sandbox: RCE in @apify/actor-memory-expression">
+  <meta property="og:description" content="A custom get() accessor walked inherited properties to the Function constructor, escaping a locked-down mathjs. One expression → arbitrary code execution. GHSA-6xf2-487c-429c, High 7.8.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://mohak.space/blog/apify-actor-memory-expression-sandbox-escape-rce/">
+  <meta property="og:site_name" content="Mohak Chaturvedi">
+  <meta property="article:published_time" content="2026-11-20">
+  <meta property="article:author" content="Mohak Chaturvedi">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Breaking the mathjs sandbox: RCE in @apify/actor-memory-expression">
+  <meta name="twitter:description" content="A custom accessor reached constructor.constructor and escaped a locked-down mathjs. GHSA-6xf2-487c-429c, High 7.8.">
+  <meta name="theme-color" content="#0b0f14">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Breaking the mathjs sandbox: RCE in @apify/actor-memory-expression (GHSA-6xf2-487c-429c)",
+    "datePublished": "2026-11-20",
+    "author": {"@type": "Person", "@id": "https://mohak.space/#person", "name": "Mohak Chaturvedi", "url": "https://mohak.space"},
+    "publisher": {"@type": "Person", "name": "Mohak Chaturvedi"},
+    "mainEntityOfPage": "https://mohak.space/blog/apify-actor-memory-expression-sandbox-escape-rce/",
+    "url": "https://mohak.space/blog/apify-actor-memory-expression-sandbox-escape-rce/",
+    "keywords": ["RCE", "remote code execution", "sandbox escape", "mathjs", "Function constructor", "prototype", "Apify", "GHSA-6xf2-487c-429c", "CWE-94", "CWE-693", "supply chain"],
+    "about": "Sandbox escape to remote code execution in the @apify/actor-memory-expression npm package via a custom property accessor reaching the Function constructor."
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="/" aria-label="Home">mohak<span>.space</span></a>
+    <nav aria-label="Primary">
+      <a href="/#about">About</a>
+      <a href="/#research">Research</a>
+      <a href="/blog/">Blog</a>
+      <a href="/#experience">Experience</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <article class="article">
+      <a class="backlink" href="/blog/">&larr; All posts</a>
+      <p class="kicker">Vulnerability write-up</p>
+      <h1>Breaking the mathjs sandbox: RCE in <code>@apify/actor-memory-expression</code></h1>
+      <p class="post-meta"><span>2026-11-20</span><span>GHSA-6xf2-487c-429c</span><span>CWE-94 · CWE-693</span></p>
+      <div class="badges">
+        <span class="badge high">High · CVSS 7.8</span>
+        <span class="badge">Affected ≤ 1.0.1</span>
+        <span class="badge">Fixed in 1.0.2</span>
+      </div>
+
+      <p>A recurring theme in sandbox-escape bugs: the sandbox itself is configured correctly, and the escape lives in the <em>helper code wrapped around it</em>. This is one of those. <code>@apify/actor-memory-expression</code> evaluates a small arithmetic expression to compute how much memory an Apify Actor run should get. It uses <a href="https://mathjs.org" rel="noopener">mathjs</a>, locked down exactly the way mathjs's own security documentation recommends — and a single custom accessor handed back everything that lockdown was meant to prevent.</p>
+
+      <h2>TL;DR</h2>
+      <ul>
+        <li>mathjs's dangerous entry points (<code>evaluate</code>, <code>parse</code>, <code>compile</code> on raw functions) were disabled — the documented hardening.</li>
+        <li>But the package registered a custom <code>get()</code> accessor that did an <strong>unguarded</strong> property walk: <code>path.split('.').reduce((cur, key) =&gt; cur?.[key], obj)</code>.</li>
+        <li><code>get(input, "constructor.constructor")</code> walks <em>inherited</em> properties and lands on the <strong>Function constructor</strong>.</li>
+        <li>Bind that to a mathjs symbol, call it, and you have arbitrary JavaScript — the lockdown is bypassed.</li>
+        <li>A ~150-character expression executed OS commands and exfiltrated environment variables end-to-end. Fixed in <strong>1.0.2</strong>; <a href="https://github.com/apify/apify-shared-js/security/advisories/GHSA-6xf2-487c-429c" rel="noopener">GHSA-6xf2-487c-429c</a>, High 7.8.</li>
+      </ul>
+
+      <h2>The guarded door and the unguarded window</h2>
+      <p>mathjs can call and index JavaScript objects from inside an expression. To make that safe, mathjs ships <code>getSafeProperty</code> — it refuses to traverse <code>__proto__</code>, <code>constructor</code> and <code>prototype</code>, precisely because those lead back to the Function constructor and out of the sandbox.</p>
+      <p>The package replaced that with its own accessor, roughly:</p>
+      <pre><code>const customGetFunc = (obj, path) =&gt;
+  path.split('.').reduce((cur, key) =&gt; cur?.[key], obj);</code></pre>
+      <p>No denylist, no allowlist, no <code>hasOwnProperty</code> check — it follows the prototype chain wherever the string points. So the dangerous names mathjs was carefully blocking were reachable again, one <code>get()</code> call away.</p>
+
+      <h2>From property walk to code execution</h2>
+      <p>The classic chain: any value's <code>constructor</code> is <code>Function</code>, and <code>Function</code>'s <code>constructor</code> is the Function constructor — <code>eval</code>'s less-watched sibling. A symbol bound to it stays callable inside the expression:</p>
+      <pre><code>F = get(input, "constructor.constructor", 0)
+r = F("return process.getBuiltinModule('child_process').execSync('id').toString()")
+r()</code></pre>
+      <p>The same shape reads secrets just as easily:</p>
+      <pre><code>F = get(input, "constructor.constructor", 0)
+F("return process.env")()</code></pre>
+      <p>The expression's <code>{{...}}</code> template variables were the only part the package rewrote; the rest of the expression flowed straight into mathjs's <code>compile().evaluate()</code>, so the payload reached execution untouched.</p>
+
+      <h2>Why this is deployment-independent</h2>
+      <p>The honest severity story has two layers, and it matters to state both:</p>
+      <dl>
+        <dt>The core defect (certain)</dt>
+        <dd>An <strong>intentional, documented security control is bypassed</strong> — mathjs's function evaluation was deliberately disabled, and this accessor reopens it. That's a CWE-693 protection-mechanism failure plus CWE-94 code injection, and it holds regardless of where the code runs. It can't be waved away as "actors can run code anyway."</dd>
+        <dt>The blast radius (deployment-dependent)</dt>
+        <dd>Impact depends on <em>who</em> controls the expression and <em>where</em> it evaluates. A confirmed path runs through the Apify CLI, which reads the memory expression from <code>actor.json</code> in the working directory — so running the CLI inside an untrusted actor directory is local, supply-chain-style RCE. Whether a multi-tenant server-side evaluator exists is not determinable from the public repos, so I reported the library escape as primary and kept platform impact appropriately scoped.</dd>
+      </dl>
+
+      <div class="callout">
+        <p><strong>Proof, not reconstruction:</strong> I ran the verbatim shipped <code>calculateRunDynamicMemory()</code> end-to-end against a flat npm install of the exact mathjs version. A ~150-char expression executed injected JS, exfiltrated a planted environment secret to disk, <em>and</em> returned a clean memory value to the caller — so the escape is invisible to normal use. That closes off any "it's sandboxed / limited" rebuttal.</p>
+      </div>
+
+      <h2>The fix</h2>
+      <p>1.0.2 makes the accessor follow <strong>own properties only</strong>, so the inherited <code>constructor</code> &rarr; <code>constructor</code> chain is no longer reachable from an expression. The general remedy for this class: don't hand-roll property traversal for a sandboxed evaluator — use the engine's safe accessor (here, mathjs's <code>getSafeProperty</code>), or explicitly reject <code>__proto__</code>, <code>constructor</code> and <code>prototype</code>.</p>
+
+      <h2>Timeline</h2>
+      <ul>
+        <li><strong>2026-10-31</strong> — Reported to Apify via GitHub private vulnerability reporting, with a working PoC.</li>
+        <li><strong>2026-11-06</strong> — Triaged and accepted; maintainer confirmed the inherited-property walk and the callable bound symbol.</li>
+        <li><strong>2026-11-20</strong> — Fix shipped in 1.0.2; advisory published.</li>
+      </ul>
+
+      <h2>Takeaways</h2>
+      <ul>
+        <li>Sandbox hardening is only as strong as the code wrapped around it. Audit every custom accessor, resolver and template helper that sits between untrusted input and the engine.</li>
+        <li><code>constructor.constructor</code> is still the shortest path out of most JS sandboxes. If your traversal can reach it, you don't have a sandbox.</li>
+        <li>When severity depends on deployment you can't see, lead with the control bypass you <em>can</em> prove, and scope the rest honestly.</li>
+      </ul>
+
+      <p class="post-foot">Advisory: <a href="https://github.com/apify/apify-shared-js/security/advisories/GHSA-6xf2-487c-429c" rel="noopener">GHSA-6xf2-487c-429c</a> · Reported by <a href="/">Mohak Chaturvedi</a> (<a href="https://github.com/Mohawwkk" rel="noopener">@Mohawwkk</a>). More write-ups on the <a href="/blog/">blog</a>.</p>
+    </article>
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> Mohak Chaturvedi · <span class="dim">mohak.space</span></p>
+  </footer>
+
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

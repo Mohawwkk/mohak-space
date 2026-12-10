@@ -19,8 +19,13 @@
 - Junior Information Security Analyst, Chainvine (Oct 2018 – Jan 2020)
 - Cyber Security Analyst & Researcher, Cyberops Infosec (Aug 2017 – Mar 2018)
 
+## Blog
+- [Stored DOM-XSS in Obot via MCP server and tool descriptions](https://mohak.space/blog/obot-stored-dom-xss-in-mcp-descriptions/): write-up of GHSA-9c8h-62wc-j78p. A post-sanitization markdown re-parse step wrote already-escaped HTML back through innerHTML, resurrecting attacker markup and executing script in the viewer's session; an untrusted remote MCP server or a Power User could trigger it, reaching full takeover when an Owner viewed the page. Critical 9.0, fixed in Obot v0.29.0.
+- [Breaking the mathjs sandbox: RCE in @apify/actor-memory-expression](https://mohak.space/blog/apify-actor-memory-expression-sandbox-escape-rce/): write-up of GHSA-6xf2-487c-429c. A custom get() accessor walked inherited properties to constructor.constructor (the Function constructor), escaping a locked-down mathjs and turning one expression into arbitrary code execution. A deployment-independent protection-mechanism bypass (CWE-693 + CWE-94), High 7.8, fixed in 1.0.2.
+
 ## Links
 - [Homepage](https://mohak.space/)
+- [Blog](https://mohak.space/blog/)
 - [Published research](https://mohak.space/#research)
 - [Experience](https://mohak.space/#experience)
 - [Contact](https://mohak.space/#contact)
