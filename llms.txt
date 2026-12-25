@@ -1,6 +1,6 @@
 # Mohak Chaturvedi
 
-> Mohak Chaturvedi is a security researcher based in Jaipur, India, with 7+ years in vulnerability research, source-code review, application security and software composition analysis. He investigates CVEs and GitHub security advisories (GHSA), determines affected versions and real-world impact, and writes Semgrep rules for reachability analysis.
+> Mohak Chaturvedi is a security researcher based in Jaipur, India, with 5+ years in vulnerability research, source-code review, application security and software composition analysis. He investigates CVEs and GitHub security advisories (GHSA), determines affected versions and real-world impact, and writes Semgrep rules for reachability analysis.
 
 ## Expertise
 - Vulnerability research: CVE / NVD / GHSA analysis, open-source source-code review, dependency vulnerability analysis
@@ -15,9 +15,8 @@
 - [GHSA-6xf2-487c-429c](https://github.com/apify/apify-shared-js/security/advisories/GHSA-6xf2-487c-429c): High-severity sandbox escape to remote code execution in @apify/actor-memory-expression (npm), affected <= 1.0.1, fixed in 1.0.2. Published 2026-11-20.
 
 ## Experience
-- Security Researcher, Loginsoft (Jan 2022 – Jun 2026)
+- Security Researcher, Loginsoft (Jan 2022 – May 2026)
 - Junior Information Security Analyst, Chainvine (Oct 2018 – Jan 2020)
-- Cyber Security Analyst & Researcher, Cyberops Infosec (Aug 2017 – Mar 2018)
 
 ## Blog
 - [Stored DOM-XSS in Obot via MCP server and tool descriptions](https://mohak.space/blog/obot-stored-dom-xss-in-mcp-descriptions/): write-up of GHSA-9c8h-62wc-j78p. A post-sanitization markdown re-parse step wrote already-escaped HTML back through innerHTML, resurrecting attacker markup and executing script in the viewer's session; an untrusted remote MCP server or a Power User could trigger it, reaching full takeover when an Owner viewed the page. Critical 9.0, fixed in Obot v0.29.0.
